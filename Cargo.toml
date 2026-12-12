@@ -76,7 +76,7 @@ tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
 default = ["metrics", "rpc", "fs-store", "redb-v2-migration"]
 metrics = ["iroh-metrics/metrics", "iroh/metrics"]
 rpc = ["dep:noq", "irpc/rpc", "iroh-blobs/rpc"]
-fs-store = ["iroh-blobs/fs-store"]
+fs-store = ["iroh-blobs/fs-store", "tokio/rt-multi-thread"]
 redb-v2-migration = ["dep:redb_v3"]
 
 [package.metadata.docs.rs]
