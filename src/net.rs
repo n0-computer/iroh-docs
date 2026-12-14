@@ -45,10 +45,16 @@ pub async fn connect_and_sync(
 
     send_stream.finish().map_err(ConnectError::close)?;
     send_stream.stopped().await.map_err(ConnectError::close)?;
-    recv_stream
-        .read_to_end(0)
+    if recv_stream
+        .read_chunk(1)
         .await
-        .map_err(ConnectError::close)?;
+        .map_err(ConnectError::close)?
+        .is_some()
+    {
+        return Err(ConnectError::close(anyhow::anyhow!(
+            "received data after the sync finished"
+        )));
+    }
 
     if let Some(metrics) = metrics {
         if res.is_ok() {
@@ -148,10 +154,18 @@ where
         .stopped()
         .await
         .map_err(|error| AcceptError::close(peer, namespace, error))?;
-    recv_stream
-        .read_to_end(0)
+    if recv_stream
+        .read_chunk(1)
         .await
-        .map_err(|error| AcceptError::close(peer, namespace, error))?;
+        .map_err(|error| AcceptError::close(peer, namespace, error))?
+        .is_some()
+    {
+        return Err(AcceptError::close(
+            peer,
+            namespace,
+            anyhow::anyhow!("received data after the sync finished"),
+        ));
+    }
 
     let t_process = t_start.elapsed() - t_connect;
     span.in_scope(|| match &res {
