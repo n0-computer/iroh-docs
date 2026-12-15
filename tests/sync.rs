@@ -16,7 +16,7 @@ use iroh_docs::{
     store::{DownloadPolicy, FilterKind, Query},
     AuthorId, ContentStatus, Entry,
 };
-use iroh_gossip::{net::Gossip, proto::TopicId};
+use iroh_gossip::{Gossip, TopicId};
 use n0_future::{
     time::{Duration, Instant},
     Stream, TryStreamExt,
@@ -979,9 +979,11 @@ async fn sync_big() -> Result<()> {
     let n_entries_init = 1;
 
     tokio::task::spawn(async move {
-        for i in 0.. {
+        let mut i = 0u64;
+        loop {
             n0_future::time::sleep(Duration::from_secs(1)).await;
             info!("tick {i}");
+            i += 1;
         }
     });
 
